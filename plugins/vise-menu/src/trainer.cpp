@@ -10920,6 +10920,9 @@ MenuPage Trainer::build_vehicle_mods_page() {
                 });
             },
             rgb_badge));
+        p.rows.back().picture = {0, art::Style::Paint, "PAINT",
+            art::rgba(preset.primary_r, preset.primary_g, preset.primary_b),
+            art::rgba(preset.secondary_r, preset.secondary_g, preset.secondary_b)};
     }
 
     p.rows.push_back(make_section("WINDOW TINT, ROOF, WHEELS & MUD"));
@@ -11604,6 +11607,7 @@ MenuRow Trainer::make_vehicle_spawn_row(const std::string& model, const std::str
         },
         model);
     r.starred = is_fav;
+    r.picture = art::vehicle(natives::model_hash64(model), factory_preset != 0u);
     r.on_secondary = [this, model, display]() {
         bool now_fav = false;
         {
@@ -11958,6 +11962,7 @@ MenuPage Trainer::build_vehicle_presets_page() {
                     });
                 },
                 pr.model));
+            p.rows.back().picture = art::vehicle(natives::model_hash64(pr.model), true);
         }
         p.rows.push_back(make_action(
             "Delete Last Custom Preset",
@@ -11986,6 +11991,7 @@ MenuPage Trainer::build_vehicle_presets_page() {
                 });
             },
             pr.model));
+        p.rows.back().picture = art::vehicle(natives::model_hash64(pr.model), true);
     }
 
     return p;
@@ -12466,6 +12472,7 @@ MenuPage Trainer::build_weapon_category_page(const std::string& category_id) {
                 });
             },
             hexbuf));
+        p.rows.back().picture = art::inventory_icon(key);
     }
 
     return p;
@@ -16097,6 +16104,15 @@ MenuPage Trainer::build_settings_page() {
             maybe_auto_save_profile();
         }));
 
+    p.rows.push_back(make_toggle("Picture Previews",
+        "Show a picture beside supported menu entries using the game's own artwork.",
+        cfg.picture_previews, [this](bool enabled) {
+            auto s = menu_settings();
+            s.picture_previews = enabled;
+            set_menu_settings(s);
+            maybe_auto_save_profile();
+        }));
+
     p.rows.push_back(make_float_slider("Menu Width", "Normalized menu width (0.18 to 0.30 of screen width).",
         cfg.width, 0.18f, 0.30f, 0.005f, "%.3f",
         [this](float v) {
@@ -18112,6 +18128,7 @@ MenuPage Trainer::build_bodyguard_spawn_quick_picks_page() {
                 spawn_bodyguard_by_hash(hash, display);
             },
             pick.badge));
+        p.rows.back().picture = art::animal(hash);
     }
 
     p.rows.push_back(make_section("ANIMALS & WILDLIFE"));
@@ -18129,6 +18146,7 @@ MenuPage Trainer::build_bodyguard_spawn_quick_picks_page() {
                 spawn_bodyguard_by_hash(hash, display);
             },
             pick.badge));
+        p.rows.back().picture = art::animal(hash);
     }
     return p;
 }
@@ -18171,6 +18189,7 @@ MenuPage Trainer::build_bodyguard_spawn_all_page() {
                 spawn_bodyguard_by_hash(hash, name);
             },
             std::move(badge)));
+        p.rows.back().picture = art::animal(hash);
     }
     return p;
 }
@@ -18222,6 +18241,7 @@ MenuPage Trainer::build_bodyguard_spawn_category_page(std::size_t category_idx) 
                 spawn_bodyguard_by_hash(hash, name);
             },
             std::move(badge)));
+        p.rows.back().picture = art::animal(hash);
     }
     return p;
 }
@@ -19939,6 +19959,7 @@ MenuPage Trainer::build_object_verified_page() {
                 spawn_object_by_hash(hash, display, o.place_on_ground, o.dynamic, o.spawn_frozen);
             },
             entry.category));
+        p.rows.back().picture = art::object(hash);
     }
 
     return p;
@@ -19985,6 +20006,7 @@ MenuPage Trainer::build_object_live_page() {
                     spawn_object_by_hash(hash, lbl, o.place_on_ground, o.dynamic, o.spawn_frozen);
                 },
                 entry.is_known ? "KNOWN" : (is_world ? "WORLD" : "PROP")));
+            p.rows.back().picture = art::object(hash);
         }
     }
 
@@ -20022,6 +20044,7 @@ MenuPage Trainer::build_object_manage_page() {
             "Open Object Inspector for " + obj.label + " (" + format_hash64(obj.model_hash64) + ").",
             "obj_inspect_" + std::to_string(i));
         row.right_text = status;
+        row.picture = art::object(obj.model_hash64);
         p.rows.push_back(std::move(row));
     }
 
@@ -20325,6 +20348,7 @@ MenuPage Trainer::build_model_quick_picks_page() {
                 change_player_model_hash(hash, model_name);
             },
             pick.badge));
+        p.rows.back().picture = art::animal(hash);
     }
 
     p.rows.push_back(make_section("POLICE, SWAT & FIRST RESPONDERS"));
@@ -20342,6 +20366,7 @@ MenuPage Trainer::build_model_quick_picks_page() {
                 change_player_model_hash(hash, model_name);
             },
             pick.badge));
+        p.rows.back().picture = art::animal(hash);
     }
 
     p.rows.push_back(make_section("PROTAGONIST RECOVERY"));
@@ -20404,6 +20429,7 @@ MenuPage Trainer::build_model_all_page() {
                 change_player_model_hash(hash, name);
             },
             std::move(badge)));
+        p.rows.back().picture = art::animal(hash);
     }
 
     return p;
@@ -20474,6 +20500,7 @@ MenuPage Trainer::build_model_category_page(std::size_t category_idx) {
                 change_player_model_hash(hash, name);
             },
             badge));
+        p.rows.back().picture = art::animal(hash);
     }
 
     return p;
@@ -20522,6 +20549,7 @@ MenuPage Trainer::build_model_nearby_page() {
                     " - Select to Inspect / Quick Actions.",
                 "model_nearby_act_" + std::to_string(i));
             row.right_text = dist_buf;
+            row.picture = art::animal(npc.model_hash64);
             p.rows.push_back(std::move(row));
         }
     }
@@ -20644,6 +20672,7 @@ MenuPage Trainer::build_model_verified_page() {
                 change_player_model_hash(hash, display);
             },
             entry.category));
+        p.rows.back().picture = art::animal(hash);
     }
 
     return p;
@@ -20683,6 +20712,7 @@ MenuPage Trainer::build_model_live_page() {
                     change_player_model_hash(hash, lbl);
                 },
                 entry.is_known ? "KNOWN" : "LIVE"));
+            p.rows.back().picture = art::animal(hash);
         }
     }
 
@@ -21055,6 +21085,7 @@ MenuPage Trainer::build_wardrobe_category_page(std::size_t category_idx) {
                 [this, hash, lbl]() { equip_catalog_wardrobe_item(hash, lbl, true); },
                 std::move(badge));
             row.on_secondary = [this, hash, lbl]() { equip_catalog_wardrobe_item(hash, lbl, false); };
+            row.picture = art::clothing(hash);
             p.rows.push_back(std::move(row));
         }
     }
@@ -21108,6 +21139,7 @@ MenuPage Trainer::build_wardrobe_all_page() {
             [this, hash, lbl]() { equip_catalog_wardrobe_item(hash, lbl, true); },
             std::move(badge));
         row.on_secondary = [this, hash, lbl]() { equip_catalog_wardrobe_item(hash, lbl, false); };
+        row.picture = art::clothing(hash);
         p.rows.push_back(std::move(row));
     }
 
@@ -21197,6 +21229,7 @@ MenuPage Trainer::build_wardrobe_catalog_page() {
                 [this, hash, lbl, var]() { equip_wardrobe_item(hash, lbl, var); },
                 it.is_kit ? "KIT" : "ITEM");
             row.on_secondary = [this, hash, lbl]() { remove_wardrobe_item(hash, lbl); };
+            row.picture = art::clothing(hash);
             p.rows.push_back(std::move(row));
         }
     }
