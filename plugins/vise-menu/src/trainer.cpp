@@ -9937,7 +9937,7 @@ MenuPage Trainer::build_bodyguards_page() {
     {
         MenuRow any_npc_row = make_submenu(
             "Spawn Any NPC as Bodyguard",
-            "Pick any of 2,319 named NPCs, SWAT, police, gang members, animals, or custom 0xHash to spawn as your bodyguard.",
+            "Pick any of 2,530 named NPCs, SWAT, police, gang members, animals, or custom 0xHash to spawn as your bodyguard.",
             "bg_spawn_hub");
         any_npc_row.right_text = std::to_string(ped_catalog::kPedCatalog.size());
         p.rows.push_back(std::move(any_npc_row));
@@ -17218,7 +17218,7 @@ std::size_t Trainer::live_object_models_count() const {
 
 // ---------------------------------------------------------------------------
 // Manual Ped Model Changer (Crash-free TLS script-program task-token spawner
-// + PLAYER::_CHANGE_PLAYER_TO_PED + 2,319 categorized named peds)
+// + PLAYER::_CHANGE_PLAYER_TO_PED + 2,530 categorized named peds)
 // NOTE: PLAYER::SET_PLAYER_MODEL (0x895CEAF912BFC7FF) is DEAD in 1.0.2.1.
 // ---------------------------------------------------------------------------
 
@@ -18064,7 +18064,7 @@ MenuPage Trainer::build_bodyguard_spawn_hub_page() {
     }
     {
         MenuRow search_all_row = make_submenu(
-            "Search All 2,300+ NPCs (Press /)",
+            "Search All 2,500+ NPCs (Press /)",
             "Search all " + std::to_string(ped_catalog::kPedCatalog.size()) +
                 " named GTA VI peds & animals and spawn any as your loyal bodyguard.",
             "bg_spawn_all");
@@ -18151,6 +18151,17 @@ MenuPage Trainer::build_bodyguard_spawn_quick_picks_page() {
     return p;
 }
 
+// Keep the raw model as the binding key and in searchable text, even when
+// the menu displays the animal's common name instead.
+static void set_catalog_ped_picture(MenuPage& page, const ped_catalog::PedCatalogEntry& entry) {
+    if (!entry.display_name) return;
+    auto& row = page.rows.back();
+    row.id = make_row_id(page.id, entry.name);
+    row.label = entry.display_name;
+    row.description = std::string(entry.name) + " | " + row.description;
+    row.picture = art::animal(entry.model_hash64);
+}
+
 MenuPage Trainer::build_bodyguard_spawn_all_page() {
     bool show_all = false;
     std::array<uint8_t, ped_catalog::kPedCatalog.size()> valid_cache{};
@@ -18167,7 +18178,7 @@ MenuPage Trainer::build_bodyguard_spawn_all_page() {
     p.rows.reserve(ped_catalog::kPedCatalog.size() + 2u);
 
     p.rows.push_back(make_search_trigger(
-        "Search All 2,300+ NPCs (/ or Ctrl+F)",
+        "Search All 2,500+ NPCs (/ or Ctrl+F)",
         "Type any ped or animal name (e.g. swat, cop, gang, gator, dog, lucia) to spawn as bodyguard."));
 
     for (std::size_t i = 0u; i < ped_catalog::kPedCatalog.size(); ++i) {
@@ -18189,7 +18200,7 @@ MenuPage Trainer::build_bodyguard_spawn_all_page() {
                 spawn_bodyguard_by_hash(hash, name);
             },
             std::move(badge)));
-        p.rows.back().picture = art::animal(hash);
+        set_catalog_ped_picture(p, entry);
     }
     return p;
 }
@@ -18236,12 +18247,12 @@ MenuPage Trainer::build_bodyguard_spawn_category_page(std::size_t category_idx) 
         std::string badge = (vst == 1u) ? "VALID" : ((vst == 2u) ? "N/A" : "SPAWN");
         p.rows.push_back(make_action(
             name,
-            "Enter to spawn '" + name + "' as bodyguard [" + format_hash64(hash) + "].",
+            "Enter to spawn '" + std::string(entry.display_name ? entry.display_name : entry.name) + "' as bodyguard [" + format_hash64(hash) + "].",
             [this, hash, name]() {
                 spawn_bodyguard_by_hash(hash, name);
             },
             std::move(badge)));
-        p.rows.back().picture = art::animal(hash);
+        set_catalog_ped_picture(p, entry);
     }
     return p;
 }
@@ -20157,7 +20168,7 @@ MenuPage Trainer::build_wardrobe_models_hub_page() {
     {
         MenuRow mc_row = make_submenu(
             "Model Changer (NPCs & Peds)",
-            "2,319 categorized named peds (including Animals, Police, Gangs, Story), Become Nearest NPC, and safe Jason/Lucia restore.",
+            "2,530 categorized named peds (including Animals, Police, Gangs, Story), Become Nearest NPC, and safe Jason/Lucia restore.",
             "model_changer");
         mc_row.right_text = std::to_string(ped_catalog::kPedCatalog.size()) + " peds";
         p.rows.push_back(std::move(mc_row));
@@ -20247,7 +20258,7 @@ MenuPage Trainer::build_model_changer_page() {
 
     {
         MenuRow search_all_row = make_submenu(
-            "Search All 2,300+ Peds",
+            "Search All 2,500+ Peds",
             "Search across all " + std::to_string(ped_catalog::kPedCatalog.size()) +
                 " named GTA VI peds & animals using the / search bar - Enter to morph.",
             "model_all");
@@ -20401,7 +20412,7 @@ MenuPage Trainer::build_model_all_page() {
     p.rows.reserve(ped_catalog::kPedCatalog.size() + 3u);
 
     p.rows.push_back(make_search_trigger(
-        "Search All 2,300+ Peds (/ or Ctrl+F)",
+        "Search All 2,500+ Peds (/ or Ctrl+F)",
         "Type any ped or animal name (e.g. shark, gator, frog, dog, cop, lucia) to filter instantly."));
 
     p.rows.push_back(make_toggle(
@@ -20429,7 +20440,7 @@ MenuPage Trainer::build_model_all_page() {
                 change_player_model_hash(hash, name);
             },
             std::move(badge)));
-        p.rows.back().picture = art::animal(hash);
+        set_catalog_ped_picture(p, entry);
     }
 
     return p;
@@ -20500,7 +20511,7 @@ MenuPage Trainer::build_model_category_page(std::size_t category_idx) {
                 change_player_model_hash(hash, name);
             },
             badge));
-        p.rows.back().picture = art::animal(hash);
+        set_catalog_ped_picture(p, entry);
     }
 
     return p;
