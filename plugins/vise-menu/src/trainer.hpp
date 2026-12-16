@@ -1368,6 +1368,7 @@ private:
     MenuPage build_garage_page(const std::string& menu_id);
     MenuPage build_prop_sets_page(const std::string& menu_id);
     MenuPage build_vehicle_spawner_page();
+    MenuPage build_vehicle_versions_page(const std::string& id);
     MenuPage build_vehicle_favorites_page();
     MenuPage build_vehicle_recent_page();
     MenuPage build_vehicle_search_page();
@@ -1444,6 +1445,7 @@ private:
     void on_row_key_bindings_changed();
     MenuPage build_object_spawner_page();
     MenuPage build_object_verified_page();
+    MenuPage build_prop_catalog_page(const std::string& id);
     MenuPage build_object_live_page();
     MenuPage build_object_manage_page();
     MenuPage build_object_inspector_page(std::size_t idx);
